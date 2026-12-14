@@ -1,0 +1,31 @@
+html { scroll-behavior: auto; }
+[data-testid="stAppViewContainer"] .block-container {max-width: 1280px; padding-top: 3.65rem; padding-bottom: 3rem;}
+[data-testid="stSidebar"] {border-right: 1px solid #dce7df;}
+[data-testid="stSidebar"] .block-container {padding-top: 1.5rem;}
+.brand {display: flex; gap: 10px; align-items: center; font-size: 1.18rem; font-weight: 800; letter-spacing: -.04em; margin: .35rem 0 1.15rem;}
+.brand-mark {display: grid; place-items:center; width: 30px; height: 30px; border-radius: 8px; color: #fff; background: #0c6350; font-size: .83rem;}
+.hero {isolation:isolate; position:relative; display:grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 64px); align-items:center; overflow:hidden; padding:clamp(24px, 4vw, 64px); border-radius:20px; background:radial-gradient(ellipse at 94% 3%, #246d5b 0%, transparent 55%), #102e27; color:#f5fbf8;}
+.hero h1 {font-size: clamp(2.3rem, 5vw, 5rem); line-height: .99; font-weight: 750; letter-spacing: -.065em; color:#fff; margin:0 0 20px; padding:0;}
+.hero p {color:#d8eae0; font-size: 1.05rem; line-height:1.55; margin:0; max-width: 37rem;}
+.eyebrow {font-size:.76rem; font-weight:750; letter-spacing:.12em; color:#28604f; text-transform:uppercase; margin:0 0 11px;}
+.hero .eyebrow {color:#b5e8d1; margin-bottom:16px;}
+.hero-case {background:#163d33; border:1px solid #53907b; border-radius:14px; padding:20px; min-width:0;}
+.hero-case strong {display:block; color:#fff; font-size:1.55rem; line-height:1.1; margin:3px 0 14px; letter-spacing:-.04em;}
+.hero-case dl {padding:0; margin:0;}
+.hero-case dl div {display:flex; flex-wrap:wrap; justify-content:space-between; gap: 3px 10px; padding:9px 0 0; margin:9px 0 0; border-top:1px solid #417364;}
+.hero-case dt {color:#d8eae0; font-size:.86rem;}
+.hero-case dd {color:#fff; font-size:.86rem; margin:0; font-weight:700;}
+[data-testid="stMetric"] {min-width: 0;}
+[data-testid="stMetricValue"] {font-size: clamp(1.35rem, 2.65vw, 2.3rem); font-weight:710; letter-spacing:-.06em;}
+[data-testid="stMetricLabel"] p {white-space:normal;}
+[data-testid="stCaptionContainer"] p {color:#435c52;}
+[data-testid="stHeading"] h2 {font-size:1.55rem;}
+[data-testid="stVerticalBlockBorderWrapper"] {border-radius:14px;}
+[data-testid="stText"] {white-space: pre-wrap; overflow-wrap:anywhere;}
+[data-testid="stText"] p {white-space: pre-wrap; font-family: inherit;}
+button:focus-visible, a:focus-visible, [role="slider"]:focus-visible {outline: 3px solid #217155 !important; outline-offset: 3px;}
+@media (max-width: 740px) {
+  [data-testid="stAppViewContainer"] .block-container {padding: 3.55rem 1rem 2rem;}
+  .hero {grid-template-columns: 1fr;}
+  .hero h1 {font-size: clamp(2.15rem, 9vw, 3.1rem);}
+}
