@@ -230,6 +230,42 @@ def boardroom(case: Scenario, provider: GroqProvider | None) -> None:
     st.button("Return to CEO dashboard", on_click=navigate, args=(DASH,))
 
 
+def explain_profit(item: Round, reference: Outcome, rounds: list[Round]) -> None:
+    actual = item.outcome
+    delta = actual.operating_profit - reference.operating_profit
+    volume_effect = (actual.units_sold - reference.units_sold) * (reference.price - reference.unit_cost)
+    price_effect = actual.units_sold * (actual.price - reference.price)
+    cost_effect = actual.units_sold * (reference.unit_cost - actual.unit_cost)
+    spend_effect = reference.operating_expenses - actual.operating_expenses
+    with st.container(border=True):
+        st.subheader("What moved operating profit?", anchor=False)
+        st.caption("Against hold steady · Each amount shows the effect on quarterly profit.")
+        effects = [("Units sold", volume_effect), ("Selling price", price_effect),
+                   ("Unit cost", cost_effect), ("Budget change", spend_effect)]
+        for column, (label, value) in zip(st.columns(4), effects):
+            column.metric(label, f"{value / LAKH:+.2f}L" if abs(value) >= 0.005 else "0.00L")
+        st.write(f"**Net change  {delta / LAKH:+.2f} lakh**  ·  Contribution per bag moved from "
+                 f"₹{reference.price - reference.unit_cost:.2f} to ₹{actual.price - actual.unit_cost:.2f}.")
+        if price_effect < 0 and volume_effect > 0:
+            st.write("The discount applies to every bag sold. Did the extra bags earn enough to cover it?")
+        with st.expander("How the calculation works"):
+            st.write("Value extra units at the original contribution per bag. Apply the price and unit-cost "
+                     "changes to all bags actually sold. Subtract any additional spending. Values round for display.")
+    if item.number > 1:
+        previous = rounds[item.number - 2]
+        st.subheader("Compare your decisions", anchor=False)
+        comparison = []
+        for label, policy, outcome in (("Hold steady", Decision(), reference),
+                                       (f"Attempt {previous.number}", previous.decision, previous.outcome),
+                                       (f"Attempt {item.number}", item.decision, actual)):
+            comparison.append({"Policy": label, "Price": f"{policy.price_change:+g}%",
+                               "Budgets (₹L)": f"{policy.marketing:g} / {policy.people:g} / {policy.operations:g}",
+                               "Bags sold": f"{outcome.units_sold:,}", "Profit (₹L)": f"{outcome.operating_profit / LAKH:.2f}",
+                               "Fill rate": f"{outcome.fill_rate:.1f}%"})
+        st.table(pd.DataFrame(comparison).set_index("Policy"))
+        st.caption("Budgets in order of marketing, people and operations. All three policies face the same shock.")
+
+
 def results(case: Scenario) -> None:
     section("Meridian Roasters · Quarter results", case.title)
     rounds = st.session_state.rounds.get(case.id, [])
@@ -249,6 +285,7 @@ def results(case: Scenario) -> None:
         st.info(f"Capacity constrained sales. The plant could not fill {actual.demand - actual.units_sold:,} orders.")
     else:
         st.caption(f"The plant filled all modelled orders, with {actual.capacity - actual.units_sold:,} units of unused capacity.")
+    explain_profit(item, reference, rounds)
     with st.expander("Committed policy"):
         st.write(f"Price {item.decision.price_change:+g}% · Marketing ₹{item.decision.marketing:g} lakh · "
                  f"People ₹{item.decision.people:g} lakh · Operations ₹{item.decision.operations:g} lakh")
